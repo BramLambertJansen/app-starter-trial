@@ -25,6 +25,7 @@ export const copy = {
   nav: { home: 'Home', dashboard: 'Dashboard', files: 'Bestanden' },
   menu: { account: 'Mijn account', logout: 'Uitloggen' },
   home: { title: 'Home' },
+  trial: { title: 'Proefscherm' },
   dashboard: { title: 'Dashboard', accounts: 'Accounts', designSystem: 'Design system' },
   // Spec bestandsopslag, "Hergebruik en UX": all texts verbatim.
   files: {

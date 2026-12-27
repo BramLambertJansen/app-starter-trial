@@ -12,4 +12,4 @@ None yet.
 
 ## Way of working
 
-None yet.
+- This repository only tries updates of the kit: build no feature here.

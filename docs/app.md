@@ -5,7 +5,7 @@ keep it short and update it in the PR that changes a fact.
 
 ## What the app is
 
-To fill in at the start: purpose and users in one paragraph.
+A trial of kit updates, without users: one table (`trial_labels`) and one screen (`/proef`).
 
 ## Provider and host
 
