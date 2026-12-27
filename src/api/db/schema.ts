@@ -2,7 +2,7 @@
 import { bigint, integer, pgSchema, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import type { UserId } from '#core/shared/ids.ts';
-import type { FileId } from '#shared/ids.ts';
+import type { FileId, TrialLabelId } from '#shared/ids.ts';
 
 export * from '#core/api/db/schema.ts';
 
@@ -40,4 +40,12 @@ export const files = pgTable('files', {
   createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
     .notNull()
     .default(sql`now()`),
+});
+
+export const trialLabels = pgTable('trial_labels', {
+  id: uuid('id')
+    .$type<TrialLabelId>()
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  label: text('label').notNull(),
 });

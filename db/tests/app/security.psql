@@ -3,3 +3,5 @@
 --   insert into app_predicaat_uitzonderingen (tabel, policy, reden) values (...);
 --   insert into app_grant_allowlist (tabel, rol, recht, reden) values (...);
 -- A row for a kit table is refused.
+insert into app_grant_allowlist (tabel, rol, recht, reden) values
+  ('public.trial_labels', 'app_authenticated', 'SELECT', 'every signed-in user reads the labels (policy trial_labels_select_signed_in); no personal data, no write grant');
