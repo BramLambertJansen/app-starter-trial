@@ -1,0 +1,128 @@
+{
+  "scripts/db/schema-source.mjs": {
+    "complexity": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "scripts/kit/catalogus-graph.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/core/api/db/pool-privacy.test.ts": {
+    "rails/afwezigheid": {
+      "count": 1
+    }
+  },
+  "src/core/api/http/route-effects-outcome.test.ts": {
+    "rails/afwezigheid": {
+      "count": 1
+    }
+  },
+  "src/core/api/route/route.test.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/core/shared/account/accounts.test.ts": {
+    "rails/negatieve-tabel": {
+      "count": 1
+    }
+  },
+  "src/core/shared/can-unknown-permission.test.ts": {
+    "rails/negatieve-tabel": {
+      "count": 1
+    }
+  },
+  "src/core/shared/unsafe-cast.ts": {
+    "@typescript-eslint/no-unnecessary-type-parameters": {
+      "count": 1
+    }
+  },
+  "src/core/web/lib/list-search-enum-url.test.ts": {
+    "rails/negatieve-tabel": {
+      "count": 1
+    }
+  },
+  "src/core/web/lib/list-search-url.test.ts": {
+    "rails/negatieve-tabel": {
+      "count": 1
+    }
+  },
+  "src/core/web/ui/accordion.test.tsx": {
+    "rails/negatieve-tabel": {
+      "count": 1
+    }
+  },
+  "src/core/web/ui/button-disabled-link.test.tsx": {
+    "rails/negatieve-tabel": {
+      "count": 3
+    }
+  },
+  "src/core/web/ui/button.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/core/web/ui/combobox-initial-focus.test.tsx": {
+    "rails/negatieve-tabel": {
+      "count": 1
+    }
+  },
+  "src/core/web/ui/combobox.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/core/web/ui/form-controls.test.tsx": {
+    "rails/negatieve-tabel": {
+      "count": 1
+    }
+  },
+  "src/core/web/ui/heading.test.tsx": {
+    "rails/negatieve-tabel": {
+      "count": 1
+    }
+  },
+  "src/core/web/ui/nav-link-native.test.tsx": {
+    "rails/negatieve-tabel": {
+      "count": 2
+    }
+  },
+  "src/core/web/ui/notice.test.tsx": {
+    "rails/negatieve-tabel": {
+      "count": 1
+    }
+  },
+  "src/core/web/ui/status-badge.test.tsx": {
+    "rails/negatieve-tabel": {
+      "count": 1
+    }
+  },
+  "src/web/features/design-system/editable-details-example.test.tsx": {
+    "rails/negatieve-tabel": {
+      "count": 1
+    }
+  },
+  "test/rails/new-resource-lijst.test.ts": {
+    "rails/afwezigheid": {
+      "count": 2
+    },
+    "rails/negatieve-tabel": {
+      "count": 1
+    }
+  },
+  "test/scripts/check-image-inputs.test.ts": {
+    "rails/negatieve-tabel": {
+      "count": 2
+    }
+  },
+  "test/ui/semantische-tokens.test.ts": {
+    "rails/afwezigheid": {
+      "count": 1
+    }
+  }
+}

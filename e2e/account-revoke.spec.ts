@@ -1,0 +1,174 @@
+import { expect, test, type Page } from '@playwright/test';
+import { clientIpHeaders, createAccount, endRateLimitWindow, invitationLink, PASSWORD } from './support/accounts.ts';
+import { collectCspViolations, scanAxe } from './support/axe.ts';
+import { signIn } from './support/eigen-account.ts';
+import { uiTexts } from '../src/core/web/copy/ui.ts';
+import { accountPaths } from '../src/shared/account.ts';
+import { errorTexts } from '../src/web/copy/errors.ts';
+import { copy, roleLabels } from '../src/web/copy/ui.ts';
+
+// accounts/AC-15 and accounts/AC-19: UI revocation with CSP and axe. API: test/api/account-revoke.int.test.ts.
+// Inviting and revoking are `duur` calls: a test that makes another one ends the window first.
+const { revokeDialog } = copy.accounts;
+
+async function axeAtBothWidths(page: Page): Promise<void> {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await scanAxe(page);
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+}
+
+// An invitation through the UI (the mail with the link is then in Mailpit).
+async function inviteViaUi(page: Page, naam: string, email: string): Promise<void> {
+  await page.getByRole('button', { name: copy.accounts.invite, exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: copy.inviteDialog.title, exact: true });
+  await dialog.getByLabel(copy.inviteDialog.name, { exact: true }).fill(naam);
+  await dialog.getByLabel(copy.inviteDialog.email, { exact: true }).fill(email);
+  await dialog.getByLabel(copy.inviteDialog.role, { exact: true }).selectOption({ label: roleLabels.user });
+  await dialog.getByRole('button', { name: copy.inviteDialog.submit, exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText(copy.inviteDialog.sent(email));
+}
+
+const actionsOf = (row: ReturnType<Page['getByRole']>, naam: string) =>
+  row.getByRole('button', { name: copy.accounts.rowActions(naam), exact: true });
+const menuItem = (page: Page, name: string) => page.getByRole('menuitem', { name, exact: true });
+const dialogOf = (page: Page) => page.getByRole('alertdialog', { name: revokeDialog.title, exact: true });
+
+async function acceptInvitation(page: Page, link: string): Promise<void> {
+  await page.goto(link);
+  await page.getByLabel(copy.invitation.passwordLabel, { exact: true }).fill(PASSWORD);
+  await page.getByLabel(copy.invitation.repeat, { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: copy.invitation.submit, exact: true }).click();
+}
+
+test.beforeEach(async ({ context }) => {
+  await context.setExtraHTTPHeaders(clientIpHeaders());
+});
+
+test('accounts/AC-15: intrekken met bevestiging; rij weg, focus op de tabel, de link is dood en het adres kan opnieuw', async ({
+  browser,
+  page,
+}) => {
+  const csp = collectCspViolations(page);
+  const admin = await createAccount('admin', { totp: true });
+  const email = `intrekken-${String(Date.now())}@template.test`;
+  await signIn(page, admin);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(accountPaths.accounts);
+  await inviteViaUi(page, 'Ivo Intrekken', email);
+  await endRateLimitWindow(admin.email);
+  const link = await invitationLink(email);
+  const row = page.getByRole('row').filter({ hasText: email });
+  await expect(row).toContainText(copy.accounts.statuses.uitgenodigd);
+
+  await actionsOf(row, 'Ivo Intrekken').click();
+  // Spec privacy, part C: `Verwijderen` is the last action on every account except one's own, also when invited.
+  await expect(page.getByRole('menuitem')).toHaveText([
+    copy.accounts.reinvite,
+    copy.accounts.revoke,
+    copy.accounts.delete,
+  ]);
+  await expect(row.getByRole('button', { name: copy.accounts.reinvite, exact: true })).toHaveCount(0);
+  await axeAtBothWidths(page);
+  await menuItem(page, copy.accounts.revoke).click();
+
+  const dialog = dialogOf(page);
+  await expect(dialog).toContainText(revokeDialog.description(email));
+  await expect(dialog.getByRole('button', { name: uiTexts.cancel, exact: true })).toBeFocused();
+  await expect(dialog.getByRole('button', { name: revokeDialog.confirm, exact: true })).toBeVisible();
+  await axeAtBothWidths(page);
+  await dialog.getByRole('button', { name: revokeDialog.confirm, exact: true }).click();
+
+  await expect(page.getByRole('status')).toHaveText(copy.accounts.revoked(email));
+  await endRateLimitWindow(admin.email);
+  await expect(dialog).toBeHidden();
+  await expect(row).toHaveCount(0);
+  await expect(page.getByRole('region', { name: copy.accounts.title, exact: true })).toBeFocused();
+
+  const invitee = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();
+  await acceptInvitation(invitee, link);
+  await expect(invitee.getByRole('alert')).toHaveText(errorTexts.INVITATION_INVALID);
+
+  await inviteViaUi(page, 'Ivo Opnieuw', email);
+  await expect(page.getByRole('row').filter({ hasText: email })).toContainText(copy.accounts.statuses.uitgenodigd);
+  expect(csp).toStrictEqual([]);
+});
+
+test('accounts/AC-15: filter Status Uitgenodigd met één rij: na intrekken is de lijst leeg en staat de focus op "Account uitnodigen"', async ({
+  page,
+}) => {
+  const admin = await createAccount('admin', { totp: true });
+  const email = `leeg-${String(Date.now())}@template.test`;
+  await signIn(page, admin);
+  await page.goto(accountPaths.accounts);
+  await inviteViaUi(page, 'Lea Leeg', email);
+  await endRateLimitWindow(admin.email);
+  await page.getByLabel(copy.accounts.search, { exact: true }).fill(email);
+  await page
+    .getByLabel(copy.accounts.status, { exact: true })
+    .selectOption({ label: copy.accounts.statuses.uitgenodigd });
+  await expect(page).toHaveURL(
+    ({ searchParams }) => searchParams.get('q') === email && searchParams.get('status') === 'uitgenodigd',
+  );
+  await expect(page.getByRole('table')).toHaveAttribute('aria-busy', 'false');
+  const row = page.getByRole('row').filter({ hasText: email });
+  await expect(row).toHaveCount(1);
+
+  await actionsOf(row, 'Lea Leeg').click();
+  await menuItem(page, copy.accounts.revoke).click();
+  await dialogOf(page).getByRole('button', { name: revokeDialog.confirm, exact: true }).click();
+
+  await expect(page.getByRole('status').filter({ hasText: copy.accounts.revoked(email) })).toBeVisible();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(row).toHaveCount(0);
+  await expect(page.getByRole('button', { name: copy.accounts.invite, exact: true })).toBeFocused();
+});
+
+test('accounts/AC-15: annuleren in de dialoog trekt niets in; de focus keert terug op de menuknop van de rij', async ({
+  page,
+}) => {
+  const admin = await createAccount('admin', { totp: true });
+  const email = `annuleren-${String(Date.now())}@template.test`;
+  await signIn(page, admin);
+  await page.goto(accountPaths.accounts);
+  await inviteViaUi(page, 'Anke Annuleer', email);
+  const row = page.getByRole('row').filter({ hasText: email });
+  const menuButton = actionsOf(row, 'Anke Annuleer');
+  await menuButton.click();
+  await menuItem(page, copy.accounts.revoke).click();
+  await dialogOf(page).getByRole('button', { name: uiTexts.cancel, exact: true }).click();
+
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(row).toContainText(copy.accounts.statuses.uitgenodigd);
+  await expect(menuButton).toBeFocused();
+});
+
+test('accounts/AC-15: intrekken terwijl de genodigde al accepteerde: ALREADY_ACTIVE met de eigen tekst in de dialoog', async ({
+  browser,
+  page,
+}) => {
+  const admin = await createAccount('admin', { totp: true });
+  const email = `al-actief-${String(Date.now())}@template.test`;
+  await signIn(page, admin);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(accountPaths.accounts);
+  await inviteViaUi(page, 'Aad Actief', email);
+  await endRateLimitWindow(admin.email);
+  const link = await invitationLink(email);
+  const row = page.getByRole('row').filter({ hasText: email });
+  await actionsOf(row, 'Aad Actief').click();
+  await menuItem(page, copy.accounts.revoke).click();
+  const dialog = dialogOf(page);
+
+  const invitee = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();
+  await acceptInvitation(invitee, link);
+  await expect(invitee.getByRole('status')).toHaveText(copy.login.passwordSet);
+
+  await dialog.getByRole('button', { name: revokeDialog.confirm, exact: true }).click();
+
+  await expect(dialog.getByRole('alert')).toHaveText(revokeDialog.alreadyActive);
+  await axeAtBothWidths(page);
+  await dialog.getByRole('button', { name: uiTexts.cancel, exact: true }).click();
+  await expect(row).toContainText(copy.accounts.statuses.actief);
+});
