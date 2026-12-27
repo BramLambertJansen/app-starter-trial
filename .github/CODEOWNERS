@@ -9,41 +9,41 @@
 # touches a file of the kit (.kit/owned.json on main) or removes or renames a test.
 
 # Database: migrations and the RLS boundary.
-/db/migrations/                        @OWNER
-/db/init/                              @OWNER
+/db/migrations/                        @BramLambertJansen
+/db/init/                              @BramLambertJansen
 # Permissions.
-/src/shared/permissions.ts             @OWNER
-/src/shared/roles.ts                   @OWNER
+/src/shared/permissions.ts             @BramLambertJansen
+/src/shared/roles.ts                   @BramLambertJansen
 # The registration of the account module.
-/src/shared/account.ts                 @OWNER
-/src/web/lib/account.ts                @OWNER
+/src/shared/account.ts                 @BramLambertJansen
+/src/web/lib/account.ts                @BramLambertJansen
 # The security lists of the app.
-/test/security/app/                    @OWNER
-/db/tests/app/                         @OWNER
+/test/security/app/                    @BramLambertJansen
+/db/tests/app/                         @BramLambertJansen
 # The folders of the kit.
-/.kit/                                 @OWNER
-/src/core/                             @OWNER
-/scripts/kit/                          @OWNER
-/rails/                                @OWNER
+/.kit/                                 @BramLambertJansen
+/src/core/                             @BramLambertJansen
+/scripts/kit/                          @BramLambertJansen
+/rails/                                @BramLambertJansen
 # Auth.
-/src/core/api/auth/                    @OWNER
+/src/core/api/auth/                    @BramLambertJansen
 # Integrations (partner routes and external services).
-/src/core/api/integrations/            @OWNER
-/src/core/api/http/partner-route.ts    @OWNER
-/src/api/integrations/                 @OWNER
+/src/core/api/integrations/            @BramLambertJansen
+/src/core/api/http/partner-route.ts    @BramLambertJansen
+/src/api/integrations/                 @BramLambertJansen
 # Money: add the paths the app ADR names (code that handles Cents, payments, invoices); `pnpm app:init` asks for them.
-# Example: /src/api/payments/          @OWNER
+# Example: /src/api/payments/          @BramLambertJansen
 # The landing boundary itself.
-/package.json                          @OWNER
-/pnpm-lock.yaml                        @OWNER
-/pnpm-workspace.yaml                   @OWNER
-/osv-scanner.toml                      @OWNER
-/.npmrc                                @OWNER
-/mise.toml                             @OWNER
-/scripts/github-ruleset.mjs            @OWNER
-/**/.claude/                           @OWNER
-/.github/                              @OWNER
+/package.json                          @BramLambertJansen
+/pnpm-lock.yaml                        @BramLambertJansen
+/pnpm-workspace.yaml                   @BramLambertJansen
+/osv-scanner.toml                      @BramLambertJansen
+/.npmrc                                @BramLambertJansen
+/mise.toml                             @BramLambertJansen
+/scripts/github-ruleset.mjs            @BramLambertJansen
+/**/.claude/                           @BramLambertJansen
+/.github/                              @BramLambertJansen
 # Agent instructions of the app, at every depth, and its additions to the kit.
-/**/AGENTS.md                          @OWNER
-/**/CLAUDE*.md                         @OWNER
-/docs/app-skills/                      @OWNER
+/**/AGENTS.md                          @BramLambertJansen
+/**/CLAUDE*.md                         @BramLambertJansen
+/docs/app-skills/                      @BramLambertJansen

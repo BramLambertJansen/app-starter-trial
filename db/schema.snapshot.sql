@@ -1448,6 +1448,21 @@ CREATE TABLE public.schema_migrations (
 ALTER TABLE public.schema_migrations OWNER TO app_migrator;
 
 --
+-- Name: trial_labels; Type: TABLE; Schema: public; Owner: app_migrator
+--
+
+CREATE TABLE public.trial_labels (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    label text NOT NULL,
+    CONSTRAINT trial_labels_label_length CHECK (((char_length(label) >= 1) AND (char_length(label) <= 100)))
+);
+
+ALTER TABLE ONLY public.trial_labels FORCE ROW LEVEL SECURITY;
+
+
+ALTER TABLE public.trial_labels OWNER TO app_migrator;
+
+--
 -- Name: audit_log audit_log_pkey; Type: CONSTRAINT; Schema: app; Owner: app_migrator
 --
 
@@ -1605,6 +1620,22 @@ ALTER TABLE ONLY public.files
 
 ALTER TABLE ONLY public.schema_migrations
     ADD CONSTRAINT schema_migrations_pkey PRIMARY KEY (version);
+
+
+--
+-- Name: trial_labels trial_labels_label_key; Type: CONSTRAINT; Schema: public; Owner: app_migrator
+--
+
+ALTER TABLE ONLY public.trial_labels
+    ADD CONSTRAINT trial_labels_label_key UNIQUE (label);
+
+
+--
+-- Name: trial_labels trial_labels_pkey; Type: CONSTRAINT; Schema: public; Owner: app_migrator
+--
+
+ALTER TABLE ONLY public.trial_labels
+    ADD CONSTRAINT trial_labels_pkey PRIMARY KEY (id);
 
 
 --
@@ -2031,6 +2062,19 @@ CREATE POLICY files_select_own ON public.files FOR SELECT TO app_authenticated U
 --
 
 CREATE POLICY files_update_own ON public.files FOR UPDATE TO app_authenticated USING ((owner_id = ( SELECT app.current_user_id() AS current_user_id))) WITH CHECK ((owner_id = ( SELECT app.current_user_id() AS current_user_id)));
+
+
+--
+-- Name: trial_labels; Type: ROW SECURITY; Schema: public; Owner: app_migrator
+--
+
+ALTER TABLE public.trial_labels ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: trial_labels trial_labels_select_signed_in; Type: POLICY; Schema: public; Owner: app_migrator
+--
+
+CREATE POLICY trial_labels_select_signed_in ON public.trial_labels FOR SELECT TO app_authenticated USING ((( SELECT app.current_user_id() AS current_user_id) IS NOT NULL));
 
 
 --
@@ -2720,6 +2764,13 @@ GRANT INSERT(upload_expires_at),UPDATE(upload_expires_at) ON TABLE public.files 
 --
 
 GRANT UPDATE(completed_at) ON TABLE public.files TO app_authenticated;
+
+
+--
+-- Name: TABLE trial_labels; Type: ACL; Schema: public; Owner: app_migrator
+--
+
+GRANT SELECT ON TABLE public.trial_labels TO app_authenticated;
 
 
 --
