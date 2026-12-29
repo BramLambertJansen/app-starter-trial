@@ -2,7 +2,7 @@
   "$comment": "Birth card of this app: the kit release it is made from. The kit writes it, nobody edits it by hand. kitFiles are the files of the kit, seedFiles what the files of the app were at birth. A value is the SHA-256 of the bytes, with +x for an executable file.",
   "starter": "BramLambertJansen/app-starter",
   "kit": "BramLambertJansen/template",
-  "tag": "template-v0.7.0",
+  "tag": "template-v0.9.0",
   "commit": "fb14ccdcc5d9786feb2d426b0991f6b879545f36",
   "releaseHash": "sha256:d2bbeb6e66d6081103c47380f7d852bfed8f403662b201fa08f583cb1ce22b3a",
   "kitFiles": {
